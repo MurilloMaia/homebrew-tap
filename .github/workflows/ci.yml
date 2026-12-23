@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: brew style and audit
+    # Intel: auditing needs no GPU, and the arm64 pool is often short of machines.
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
+        with:
+          tap-name: murillomaia/tap
+      - run: brew style --cask murillomaia/tap/clipcraft
+      - run: brew audit --cask --strict --online murillomaia/tap/clipcraft
