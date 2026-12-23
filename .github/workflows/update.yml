@@ -17,8 +17,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
-    name: Update clipcraft.rb
+  check:
+    name: Read the latest release and check its signature
+    # Ubuntu: minisign comes from apt in seconds (on an Intel Mac, Homebrew builds its
+    # dependencies from source).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.release.outputs.changed }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get install -y --no-install-recommends minisign
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/update-cask.sh
+
+  commit:
+    name: Audit and commit the updated cask
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    # Intel: auditing needs no GPU, and the arm64 pool is often short of machines.
     runs-on: macos-15-intel
     timeout-minutes: 20
     permissions:
@@ -28,25 +51,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
-        with:
-          tap-name: murillomaia/tap
-      - run: brew install minisign
-      - name: Read the latest release and check its signature
-        id: release
+      - name: Set the version and checksum
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: scripts/update-cask.sh
-      - name: Audit the updated cask
-        if: steps.release.outputs.changed == 'true'
-        run: |
-          cp Casks/clipcraft.rb "$(brew --repository murillomaia/tap)/Casks/clipcraft.rb"
-          brew style --cask murillomaia/tap/clipcraft
-          brew audit --cask --strict --online murillomaia/tap/clipcraft
+          VERSION: ${{ needs.check.outputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: scripts/set-cask.sh "$VERSION" "$SHA"
+      - run: brew style --cask murillomaia/tap/clipcraft
+      - run: brew audit --cask --strict --online murillomaia/tap/clipcraft
       - name: Commit and push
-        if: steps.release.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.release.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

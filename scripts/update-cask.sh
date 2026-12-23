@@ -1,7 +1,8 @@
 #!/bin/bash
 # Point Casks/clipcraft.rb at ClipCraft's latest release, after checking the release's
 # SHA256SUMS.txt against its minisign signature. Writes changed=true|false and version=<v> to
-# $GITHUB_OUTPUT when it is set. Needs gh (with GH_TOKEN), curl and minisign.
+# $GITHUB_OUTPUT when it is set, with sha=<sha256> when it changed. Needs gh (with GH_TOKEN),
+# curl and minisign.
 set -euo pipefail
 
 CASK=Casks/clipcraft.rb
@@ -53,11 +54,7 @@ if ! [[ $sha =~ ^[0-9a-f]{64}$ ]]; then
   exit 1
 fi
 
-sed -i.bak \
-  -e "s/^  version \".*\"$/  version \"$version\"/" \
-  -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" \
-  "$CASK"
-rm -f "$CASK.bak"
-echo "The cask now points at $version ($sha)."
+scripts/set-cask.sh "$version" "$sha"
 out changed=true
 out "version=$version"
+out "sha=$sha"
