@@ -1,6 +1,6 @@
 cask "clipcraft" do
-  version "0.23.0"
-  sha256 "9cd0fc993a567b18363ae58898d4bcd4dc4107fcf56ac942288495b318434aee"
+  version "0.24.0"
+  sha256 "90325d4c8af3bc22341c41d97895753d7dc4512ff9672d71d2522b819990daae"
 
   url "https://github.com/MurilloMaia/clipcraft/releases/download/v#{version}/ClipCraft_#{version}_universal.dmg"
   name "ClipCraft"
@@ -29,10 +29,9 @@ cask "clipcraft" do
   caveats <<~EOS
     ClipCraft asks for Accessibility access the first time it pastes for you.
 
-    Versions up to 0.23.0 are signed with the project's own certificate and
-    are not notarized, so macOS may block their first start. If it does, open
-    System Settings > Privacy & Security and choose "Open Anyway":
-      https://github.com/MurilloMaia/clipcraft/blob/main/docs/release/macos-signing.md
+    Updating from 0.23.0 or earlier, macOS asks once more for Accessibility
+    and keychain access, because 0.24.0 is the first release signed with a
+    Developer ID and notarized.
 
     `brew uninstall --zap` also deletes your clipboard history and snippets.
   EOS
