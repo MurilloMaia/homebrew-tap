@@ -1,6 +1,6 @@
 cask "clipcraft" do
-  version "0.24.0"
-  sha256 "90325d4c8af3bc22341c41d97895753d7dc4512ff9672d71d2522b819990daae"
+  version "0.25.0"
+  sha256 "6a6f7434d1d379047d4a652b9f7b9c2288fa03639e791193046a34f34574297f"
 
   url "https://github.com/MurilloMaia/clipcraft/releases/download/v#{version}/ClipCraft_#{version}_universal.dmg"
   name "ClipCraft"
